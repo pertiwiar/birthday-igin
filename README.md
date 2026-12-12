@@ -1,13 +1,47 @@
-# 🌙 Selamat Ulang Tahun, Virgine! 💛
+<div align="center">
 
-Website ulang tahun ke-21 Virgine, 15 Desember.
+# 🎂 Selamat ulang tahun yang ke-21, Igin! 🎂
 
-## 👉 [Buka websitenya di sini](https://pertiwiar.github.io/birthday-igin/)
+### 💛 &nbsp;Seraphim Virgine Tadja&nbsp; 💛
+*15 Desember 2026*
 
-https://pertiwiar.github.io/birthday-igin/
+<br>
 
-Paling enak dibuka di HP, dengan suara dinyalakan 🔊
+## 🎁 [TAP DI SINI BUAT BUKA KADONYA](https://pertiwiar.github.io/birthday-igin/) 🎁
+
+`https://pertiwiar.github.io/birthday-igin/`
+
+<br>
+
+</div>
 
 ---
 
-*Semua isi website ada di `config.js`, foto di `photos/`, video di `videos/`.*
+### 🤭 Sebelum buka, baca dulu ya
+
+- 📱 Buka di **HP**, jangan di laptop. Ini tidak sama rasanya.
+- 🔊 **Nyalakan suara**, ada musiknya.
+- 🎤 Nanti disuruh tiup lilin. Tiup beneran ke HP juga boleh.
+- 🤫 Jang intip yang belakang-belakang dulu. Satu-satu saja.
+- 😭 Siapkan tisu. Atau tidak usah, Igin kan periang.
+
+### 📦 Isi kadonya
+
+| | |
+|---|---|
+| 💌 | surat dari Tiwi |
+| 🗒️ | 21 alasan sayang Igin |
+| 📖 | cerita kita, dari Igin kecil sampai sekarang |
+| 📸 | foto-foto (baru sebagian, sisanya nyusul) |
+| 🎥 | video-video random kita |
+| 🏮 | lentera harapan buat umur 21 |
+
+---
+
+<div align="center">
+
+*Dibuat di sela-sela skripsi, dengan sepenuh hati* 🫶
+
+**Love u, Ginnn!** 💛
+
+</div>
