@@ -179,6 +179,7 @@
   .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); justify-content: center; gap: 2rem 1.6rem; padding-top: 14px; grid-auto-flow: dense; }
   /* fixed 2 columns (4 on wide screens) so each album's photos fill whole rows, no lone photo */
   @media (min-width: 1000px) { .gallery { grid-template-columns: repeat(4, 220px); } }
+  @media (min-width: 1000px) { .gallery.few { grid-template-columns: repeat(2, 220px); } }
 
   /* ---------- FACTS ---------- */
   .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; }
@@ -805,6 +806,7 @@ albums.forEach((a, k) => {
   wrap.appendChild(el("h2", "section-title reveal", a.title));
   wrap.appendChild(el("p", "section-note reveal", a.note || ""));
   const g = el("div", "gallery");
+  if (a.photos.length + a.photos.filter(p => p.wide).length < 4) g.classList.add("few"); // small album: keep it centred
   a.photos.forEach((p, i) => g.appendChild(makePolaroid(p, i)));
   wrap.appendChild(g);
   $("[data-albums]").appendChild(wrap);
