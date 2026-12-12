@@ -337,6 +337,14 @@
     .playlist-frame iframe { height: 380px; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  .garden { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: linear-gradient(180deg, #171233 0%, #3a2754 48%, #8a4f5f 80%, #2c3a24 100%); }
+  .garden canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: pointer; }
+  .garden-text { position: relative; z-index: 6; text-align: center; padding: 3.5rem 1.25rem 0; color: #fff8e6; pointer-events: none; text-shadow: 0 2px 14px rgba(0,0,0,.55); }
+  .garden-text h2 { font-size: clamp(2rem, 7vw, 3.4rem); }
+  .garden-text p { margin: .7rem auto 0; max-width: 32rem; }
+  .garden-text small { display: block; margin-top: .5rem; opacity: .8; }
+  .g-wish { position: absolute; z-index: 7; transform: translate(-50%, -100%); width: max-content; max-width: min(15rem, 70%); text-align: center; padding: .5rem .9rem; border-radius: 1.1rem; background: rgba(255,250,232,.95); color: #4a3410; font-weight: 700; font-size: .95rem; line-height: 1.35; box-shadow: 0 0 22px rgba(255,214,80,.55); pointer-events: none; animation: gWish 4.2s ease-out forwards; }
+  @keyframes gWish { 0% { opacity: 0; margin-top: 16px; } 12% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; margin-top: -110px; } }
 </style>
 </head>
 <body class="locked">
@@ -504,6 +512,12 @@
         <div class="wishes" data-wishes></div>
       </div>
     </div>
+  </section>
+
+  <!-- 6b. GARDEN: flowers grow and bloom when scrolled into view (CONFIG.garden) -->
+  <section class="garden" data-garden hidden>
+    <canvas aria-label="Kebun bunga yang bermekaran"></canvas>
+    <div class="garden-text"><h2></h2><p></p><small></small></div>
   </section>
 
   <!-- 7. FINALE: photo mosaic in the shape of the age, then the big message -->
@@ -1349,6 +1363,179 @@ if (LAN) {
     } else setTimeout(() => l.remove(), 6000);
   });
 }
+
+/* ================= GARDEN ================= */
+(function garden() {
+  const G = C.garden, sec = $("[data-garden]");
+  if (!G || !sec) return;
+  sec.hidden = false;
+  sec.querySelector("h2").textContent = G.title || `Bunga buat ${nick}`;
+  sec.querySelector("p").textContent = G.text || "";
+  sec.querySelector("small").textContent = G.hint || "Tap di mana aja buat tanam bunga baru 🌱";
+  const cv = sec.querySelector("canvas");
+  let g = cv.getContext("2d");
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const ease = v => 1 - Math.pow(1 - clamp(v), 3);
+  const tones = G.petals || [["#ffd21f", "#f08a00"], ["#ffe766", "#f5b700"], ["#fffdf2", "#ffe58a"], ["#ffb52e", "#e8650a"]];
+  let W = 0, H = 0, flowers = [], flies = [], start = null, raf = 0, visible = false;
+
+  function makeFlower(x, y, r, delay, type) {
+    return { x, y, r, delay, type: type || ["sun", "daisy", "daisy", "tulip", "bloom", "bloom"][Math.floor(rand(0, 6))],
+      tone: tones[Math.floor(rand(0, tones.length))], lean: rand(-40, 40), phase: rand(0, 7), spin: rand(0, 6.3) };
+  }
+  function layout() {
+    const w = sec.clientWidth, h = sec.clientHeight;
+    if (!w || !h || (w === W && Math.abs(h - H) < 90)) return;
+    W = w; H = h;
+    const d = Math.min(1.5, window.devicePixelRatio || 1);
+    cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+    const unit = Math.max(22, Math.min(46, W / 14));
+    const n = Math.round(Math.max(18, Math.min(40, W / 28)));
+    flowers = [];
+    // small ones at the back, big ones in front
+    for (let i = 0; i < n; i++) {
+      const depth = i / n;
+      const x = ((i * .618034) % 1) * W * 1.04 - W * .02;
+      flowers.push(makeFlower(x, H * (.39 + depth * .41 + rand(-.05, .08)), unit * (.45 + depth * .65), depth * 3 + rand(0, .8)));
+    }
+    [[.5, .52, 1.8, "sun"], [.2, .66, 1.45, "bloom"], [.8, .63, 1.45, "sun"]].forEach((f, i) =>
+      flowers.push(makeFlower(W * f[0], H * f[1], unit * f[2], 3.4 + i * .5, f[3])));
+    flies = Array.from({ length: 20 }, () => ({ x: rand(0, W), y: rand(H * .25, H), p: rand(0, 7), s: rand(.8, 2.4) }));
+  }
+
+  function petal(len, wid, c1, c2, pointed) {
+    const gr = g.createLinearGradient(0, 0, len, 0);
+    gr.addColorStop(0, c2); gr.addColorStop(.75, c1);
+    g.fillStyle = gr;
+    g.beginPath(); g.moveTo(0, 0);
+    g.bezierCurveTo(len * .3, -wid, len * .8, -wid * (pointed ? .8 : 1.15), len, 0);
+    g.bezierCurveTo(len * .8, wid * (pointed ? .8 : 1.15), len * .3, wid, 0, 0);
+    g.fill();
+    g.strokeStyle = "rgba(150,80,0,.22)"; g.lineWidth = 1; g.stroke();
+  }
+  function ring(count, len, wid, tone, open, offset, pointed) {
+    for (let i = 0; i < count; i++) {
+      g.save(); g.rotate(offset + i * 6.2832 / count + (1 - open) * .9);
+      petal(len * (.25 + .75 * open), wid * (.3 + .7 * open), tone[0], tone[1], pointed);
+      g.restore();
+    }
+  }
+  // each head shape is painted once per bloom step, then reused as an image
+  const sprites = new Map(), R = 64, BOX = R * 2.8, STEPS = 12;
+  function sprite(f, open) {
+    const step = Math.round(open * STEPS), key = f.type + f.tone + step;
+    let c = sprites.get(key);
+    if (!c) {
+      c = document.createElement("canvas"); c.width = c.height = Math.ceil(BOX);
+      const main = g;
+      g = c.getContext("2d"); g.translate(BOX / 2, BOX / 2);
+      head({ type: f.type, tone: f.tone, r: R }, step / STEPS);
+      g = main;
+      sprites.set(key, c);
+    }
+    return c;
+  }
+  function head(f, open) {
+    const r = f.r;
+    if (f.type === "tulip") {
+      [[-.75, f.tone[1]], [.75, f.tone[1]], [0, f.tone[0]]].forEach(([a, col]) => {
+        g.save(); g.translate(0, r * .35); g.rotate(-1.5708 + a * (.25 + .5 * open)); petal(r * 1.25, r * .5, col, f.tone[1], true); g.restore();
+      });
+      return;
+    }
+    g.save(); g.scale(1, .86);
+    if (f.type === "sun") {
+      ring(18, r * 1.2, r * .22, [f.tone[1], "#c96f00"], open, .17, true);
+      ring(18, r * 1.05, r * .2, f.tone, open, 0, true);
+    } else if (f.type === "daisy") ring(14, r, r * .2, f.tone, open, 0);
+    else {
+      ring(7, r, r * .52, f.tone, open, 0);
+      ring(6, r * .7, r * .36, [f.tone[0], "#fff3b0"], ease(open * 1.3 - .3), .45);
+    }
+    const cr = r * (f.type === "sun" ? .44 : .24) * (.5 + .5 * open);
+    g.fillStyle = f.type === "sun" ? "#5a3414" : "#e08a00";
+    g.beginPath(); g.arc(0, 0, cr, 0, 6.2832); g.fill();
+    g.fillStyle = f.type === "sun" ? "#c98a3a" : "#fff0a0";
+    for (let i = 1; i < 26; i++) {
+      const a = i * 2.39996, d = cr * .88 * Math.sqrt(i / 26);
+      g.beginPath(); g.arc(Math.cos(a) * d, Math.sin(a) * d, Math.max(.7, cr * .07), 0, 6.2832); g.fill();
+    }
+    g.restore();
+  }
+  function flower(f, t) {
+    const age = t - f.delay;
+    if (age <= 0) return;
+    const grow = ease(age / 1.8), open = ease((age - 1.2) / 2.2);
+    const sway = reduceMotion ? 0 : Math.sin(t * .9 + f.phase) * f.r * .14 * grow;
+    const bx = f.x - f.lean, by = H + 10;
+    const cx = f.x - f.lean * .9, cy = (by + f.y) / 2;
+    // the visible part of the stem curve
+    const q = u => [(1 - u) ** 2 * bx + 2 * u * (1 - u) * cx + u * u * (f.x + sway), (1 - u) ** 2 * by + 2 * u * (1 - u) * cy + u * u * f.y];
+    g.strokeStyle = "#4f7a34"; g.lineWidth = Math.max(2, f.r * .11); g.lineCap = "round";
+    g.beginPath(); g.moveTo(bx, by);
+    for (let i = 1; i <= 14; i++) g.lineTo(...q(grow * i / 14));
+    g.stroke();
+    [[.42, -1], [.62, 1]].forEach(([u, side]) => {
+      const s = ease((grow - u) * 3);
+      if (!s) return;
+      g.save(); g.translate(...q(u)); g.rotate(-1.5708 + side * 1.05); petal(f.r * 1.15 * s, f.r * .3 * s, "#7fae4a", "#3f6a2a", true); g.restore();
+    });
+    g.save(); g.translate(...q(grow)); g.rotate(sway * .006);
+    const k = .35 + .65 * ease(age / 2.4); g.scale(k, k);
+    if (f.type !== "tulip") { g.scale(1, .86); g.rotate(f.spin); g.scale(1, 1 / .86); }
+    const size = BOX * f.r / R;
+    g.drawImage(sprite(f, open), -size / 2, -size / 2, size, size);
+    g.restore();
+  }
+  function draw(t) {
+    g.clearRect(0, 0, W, H);
+    flowers.forEach(f => flower(f, t));
+    flies.forEach(p => {
+      g.fillStyle = `rgba(255,236,150,${(.25 + .6 * Math.abs(Math.sin(t * 1.3 + p.p))) * clamp(t / 3)})`;
+      g.beginPath(); g.arc(p.x + Math.sin(t * .4 + p.p) * 24, p.y + Math.cos(t * .5 + p.p) * 18, p.s, 0, 6.2832); g.fill();
+    });
+  }
+  const now = () => (performance.now() - start) / 1000;
+  let last = 0;
+  function loop(ts = 0) { // about 30 frames a second is enough for a gentle sway
+    raf = requestAnimationFrame(loop);
+    if (ts - last < 32) return;
+    last = ts; draw(now());
+  }
+  function play() {
+    layout();
+    if (!W) return;
+    cancelAnimationFrame(raf);
+    if (reduceMotion) return draw(60);
+    if (start === null) start = performance.now();
+    loop();
+  }
+  new IntersectionObserver(es => {
+    visible = es[0].isIntersecting;
+    if (visible) play(); else cancelAnimationFrame(raf);
+  }, { threshold: .25 }).observe(sec);
+  window.addEventListener("resize", () => { if (visible) play(); });
+  const hopes = G.wishes || [];
+  let next = 0, lastWish = null;
+  function floatWish(x, y) {
+    if (!hopes.length) return;
+    if (lastWish) lastWish.remove(); // one at a time, so they never pile up
+    const w = lastWish = el("div", "g-wish", hopes[next++ % hopes.length]);
+    w.style.left = Math.max(125, Math.min(W - 125, x)) + "px";
+    w.style.top = Math.max(H * .36, y - 30) + "px";
+    sec.appendChild(w);
+    setTimeout(() => w.remove(), 4200);
+  }
+  cv.addEventListener("click", e => {
+    floatWish(e.clientX - cv.getBoundingClientRect().left, e.clientY - cv.getBoundingClientRect().top);
+    const b = cv.getBoundingClientRect(), t = reduceMotion ? 60 : now();
+    const f = makeFlower(e.clientX - b.left, Math.max(H * .32, e.clientY - b.top), rand(26, 44), reduceMotion ? 0 : t);
+    flowers.push(f);
+    if (flowers.length > 70) flowers.shift();
+    if (reduceMotion) draw(t);
+  });
+})();
 
 function openGift() {
   if (opened) return; opened = true;

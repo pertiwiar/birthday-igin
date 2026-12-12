@@ -310,4 +310,21 @@ const CONFIG = {
   // Wishes from friends — the section stays hidden while this list is empty.
   // Example: { from: "Nama", msg: "Ucapannya..." },
   wishes: [],
+
+  // kebun bunga yang mekar, sebelum mozaik angka
+  garden: {
+    title: "Bunga buat Igin 🌼",
+    hint: "Tap bunganya, ada harapan buat Igin 🌱",
+    wishes: [
+      "Semoga Igin sehat terus 🌼",
+      "Semoga magang dan urusan kampusnya lancar 🎓",
+      "Semoga Igin periang terus 💛",
+      "Semoga ketawanya tetap kencang 😆",
+      "Semoga apa yang Igin doakan diam-diam terkabul ✨",
+      "Semoga selalu ada orang baik di dekat Igin 🤍",
+      "Semoga capeknya cepat hilang, senangnya lama tinggal 🌤️",
+      "Semoga kita masih sering makan bareng 🍽️",
+      "Selamat 21, Gin. Sayang Igin banyak-banyak 🌻",
+    ],
+  },
 };
