@@ -295,6 +295,12 @@ const CONFIG = {
     ],
   },
 
+  // Heartfelt card between the albums and the videos
+  heartNote: {
+    title: "Igin keren banget pas pelayanan 🙏",
+    text: "Kemarin Tiwi ikut Igin ke gereja Advent, dan itu pertama kalinya Tiwi lihat langsung Igin pelayanan.\nWaww. Jujur, rasanya bangga banget, Gin. Mungkin buat Igin itu sudah biasa, tapi buat Tiwi yang baru lihat langsung, Igin keren banget 💛\nSayangnya Tiwi tidak sempat dokumentasi, huhuhu 😭 Tapi momen itu Tiwi simpan di kepala, dan sudah Tiwi tulis di sini supaya Igin tahu.",
+  },
+
   // Closing note under the photos & videos
   closingNote: {
     title: "Sebenarnya masih banyaaak 🤭",

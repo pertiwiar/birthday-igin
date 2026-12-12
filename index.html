@@ -463,6 +463,11 @@
 
       <div data-albums></div>
 
+      <div class="card reveal" data-heart hidden style="margin-top:4rem;text-align:center;padding:2rem 1.4rem">
+        <h3 data-heart-title style="font-family:'Fraunces',serif;margin:0 0 .8rem"></h3>
+        <p data-heart-text style="margin:0;line-height:1.7;white-space:pre-line"></p>
+      </div>
+
       <section class="playlist card reveal" data-playlist hidden style="margin-top:4rem">
         <div class="playlist-head">
           <div class="vinyl" aria-hidden="true"><span></span></div>
@@ -865,6 +870,12 @@ if (C.moreVideos) {
   renderVideos(C.moreVideos.videos, $("[data-more-videos]"), $("[data-more-videos-wrap]"));
 }
 
+// optional heartfelt card between the albums and the videos: heartNote: { title, text }
+if (C.heartNote && C.heartNote.text) {
+  $("[data-heart-title]").textContent = C.heartNote.title || "";
+  $("[data-heart-text]").textContent = C.heartNote.text;
+  $("[data-heart]").hidden = false;
+}
 // optional closing note under the photos & videos: closingNote: { title, text }
 if (C.closingNote && C.closingNote.text) {
   $("[data-closing-title]").textContent = C.closingNote.title || "";
