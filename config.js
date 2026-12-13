@@ -155,7 +155,7 @@ const CONFIG = {
         icon: "🚐", step: "Pulang bareng",
         title: "Dari bemo sampai jalan ke kos",
         text: "2022, pulang sekolah naik bemo bareng. Padahal Tiwi dijemput, tapi Igin tidak ada teman, jadi Tiwi ikut pulang sama Igin saja 😆 Bertahun-tahun kemudian, 1 Desember 2026, masih jalan di belakang Igin, kali ini pulang kampus ke kos yang sama.",
-        photos: [{ src: "photos/berdua/8.jpg", caption: "Pulang SMK, 2022 🎒", pos: "center 30%" }, { src: "photos/berdua/9.jpg", caption: "22 Januari 2026, pulang ke kos 🌙", pos: "center 30%" }],
+        photos: [{ src: "photos/berdua/8.jpg", caption: "Pulang SMK, 2022 🎒", pos: "center 30%" }, { src: "photos/berdua/9.jpg", caption: "1 Desember 2026, pulang ke kos 🌙", pos: "center 30%" }],
       },
       {
         icon: "🏠", step: "Sekarang",
