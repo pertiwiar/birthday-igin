@@ -582,7 +582,9 @@ function nextBirthday() {
   if (d < today) d = new Date(n.getFullYear() + 1, C.month - 1, C.day);
   return d;
 }
-const age = C.year ? (isToday() ? new Date().getFullYear() : nextBirthday().getFullYear()) - C.year : null;
+// birthday passed within the last 45 days: the page is still a gift for that age, not a countdown to the next one
+const justPassed = (() => { const n = new Date(), d = new Date(n.getFullYear(), C.month - 1, C.day); const days = (n - d) / 864e5; return days >= 1 && days <= 45; })();
+const age = C.age ? C.age : C.year ? (isToday() || justPassed ? new Date().getFullYear() : nextBirthday().getFullYear()) - C.year : null;
 
 /* ================= TEXT ================= */
 document.title = `Selamat Ulang Tahun, ${C.name}! 🎂`;
@@ -591,7 +593,7 @@ $("[data-emoji]").textContent = C.emoji;
 $("[data-date]").textContent = `📅 ${C.day} ${BULAN[C.month - 1]}` + (age ? ` · ulang tahun ke-${age}` : "");
 if (age) {
   $(".hero .eyebrow").textContent = `Selamat ulang tahun ke-${age}`;
-  $("[data-countdown-label]").textContent = `menuju usia ${age} ✨`;
+  $("[data-countdown-label]").textContent = justPassed ? "" : `menuju usia ${age} ✨`;
   $(".today-banner").textContent = `Selamat ${age} tahun! 🎉`;
 }
 if (C.fullName) { $("[data-fullname]").textContent = C.fullName; $("[data-fullname]").hidden = false; }
@@ -907,7 +909,7 @@ if ((C.wishes || []).length) $("[data-wishes-wrap]").hidden = false;
 /* ================= COUNTDOWN ================= */
 function tick() {
   const box = $("[data-countdown]");
-  if (isToday()) { document.body.classList.add("is-today"); box.innerHTML = ""; $("[data-countdown-label]").textContent = ""; return; }
+  if (isToday() || justPassed) { document.body.classList.add("is-today"); box.innerHTML = ""; $("[data-countdown-label]").textContent = ""; return; }
   const s = Math.max(0, Math.floor((nextBirthday() - new Date()) / 1000));
   const parts = [["Hari", Math.floor(s / 86400)], ["Jam", Math.floor(s % 86400 / 3600)], ["Menit", Math.floor(s % 3600 / 60)], ["Detik", s % 60]];
   box.innerHTML = parts.map(([l, v]) => `<div><b>${String(v).padStart(2, "0")}</b><span>${l}</span></div>`).join("");

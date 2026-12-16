@@ -9,6 +9,7 @@ const CONFIG = {
   day: 15,
   month: 12,
   year: 2005, // birth year — used to show the age
+  age: 21, // fixed age shown on the page (overrides the calculation)
 
   // onMain = text colour on buttons (dark, so it stays readable on yellow)
   // paper = page background, soft = coloured areas, onMain = text colour on buttons
